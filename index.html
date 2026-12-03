@@ -2,401 +2,429 @@
 <!DOCTYPE html>
 <html lang="ru">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>StyleGAN2 + CLIP | Проект ВКР</title>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Domain Adaptation | StyleGAN2 + CLIP</title>
 
-    <style>
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
-        }
+<style>
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
 
-        html {
-            scroll-behavior: smooth;
-        }
+html {
+    scroll-behavior: smooth;
+}
 
-        body {
-            font-family: Arial, sans-serif;
-            background: #100e1c;
-            color: #f5f2ff;
-            line-height: 1.7;
-        }
+body {
+    font-family: Arial, sans-serif;
+    background: #f5f7f6;
+    color: #23343c;
+    line-height: 1.7;
+}
 
-        header {
-            padding: 22px 8%;
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            background: #171426;
-            border-bottom: 1px solid #302747;
-        }
+header {
+    background: #ffffff;
+    padding: 20px 8%;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-bottom: 1px solid #e3eae8;
+}
 
-        .logo {
-            font-size: 23px;
-            font-weight: bold;
-            color: #d7a4ff;
-        }
+.logo {
+    font-size: 23px;
+    font-weight: bold;
+    color: #087e83;
+}
 
-        nav a {
-            color: #ddd4ef;
-            text-decoration: none;
-            margin-left: 25px;
-            font-size: 14px;
-        }
+nav a {
+    text-decoration: none;
+    color: #42545b;
+    margin-left: 25px;
+    font-size: 14px;
+}
 
-        nav a:hover {
-            color: #e8a4ff;
-        }
+nav a:hover {
+    color: #07999a;
+}
 
-        .hero {
-            min-height: 570px;
-            padding: 100px 8%;
-            display: flex;
-            flex-direction: column;
-            justify-content: center;
-            background:
-                radial-gradient(circle at 80% 30%, #59317c 0%, transparent 35%),
-                linear-gradient(135deg, #171329, #25163b, #10101e);
-        }
+.hero {
+    padding: 110px 8%;
+    background: linear-gradient(120deg, #e1f1ed, #edf5f5 55%, #dcebed);
+}
 
-        .tag {
-            color: #e5a5ff;
-            text-transform: uppercase;
-            letter-spacing: 3px;
-            font-size: 13px;
-            margin-bottom: 20px;
-        }
+.label {
+    color: #07878a;
+    text-transform: uppercase;
+    letter-spacing: 3px;
+    font-size: 13px;
+    font-weight: bold;
+    margin-bottom: 22px;
+}
 
-        h1 {
-            font-size: clamp(35px, 6vw, 58px);
-            line-height: 1.2;
-            max-width: 850px;
-            margin-bottom: 25px;
-        }
+h1 {
+    font-size: clamp(35px, 5vw, 58px);
+    line-height: 1.2;
+    max-width: 900px;
+    color: #193b46;
+    margin-bottom: 25px;
+}
 
-        h1 span {
-            color: #d99cff;
-        }
+h1 span {
+    color: #078e91;
+}
 
-        .hero p {
-            color: #c9c1d9;
-            font-size: 18px;
-            max-width: 700px;
-            margin-bottom: 30px;
-        }
+.hero p {
+    max-width: 760px;
+    font-size: 18px;
+    color: #52666d;
+    margin-bottom: 32px;
+}
 
-        .button {
-            display: inline-block;
-            width: fit-content;
-            padding: 13px 28px;
-            background: linear-gradient(90deg, #9856d8, #d45eae);
-            border-radius: 9px;
-            color: white;
-            text-decoration: none;
-            font-weight: bold;
-            transition: 0.3s;
-        }
+.button {
+    display: inline-block;
+    background: #087e83;
+    color: white;
+    padding: 13px 27px;
+    border-radius: 7px;
+    text-decoration: none;
+    font-weight: bold;
+    transition: 0.3s;
+}
 
-        .button:hover {
-            transform: translateY(-3px);
-            box-shadow: 0 5px 25px #a44ad966;
-        }
+.button:hover {
+    background: #065e63;
+    transform: translateY(-3px);
+}
 
-        section {
-            padding: 75px 8%;
-        }
+section {
+    padding: 75px 8%;
+}
 
-        .section-title {
-            font-size: 32px;
-            margin-bottom: 15px;
-        }
+.section-title {
+    font-size: 32px;
+    color: #193b46;
+    margin-bottom: 15px;
+}
 
-        .section-description {
-            color: #aaa1bc;
-            max-width: 750px;
-            margin-bottom: 35px;
-        }
+.description {
+    max-width: 780px;
+    color: #65777d;
+    margin-bottom: 35px;
+}
 
-        .accent {
-            color: #d99cff;
-        }
+.cards {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+    gap: 22px;
+}
 
-        .cards {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
-            gap: 22px;
-        }
+.card {
+    background: white;
+    border: 1px solid #e2eae8;
+    border-radius: 12px;
+    padding: 28px;
+    transition: 0.3s;
+}
 
-        .card {
-            padding: 28px;
-            background: #1d192d;
-            border: 1px solid #38304d;
-            border-radius: 14px;
-            transition: 0.3s;
-        }
+.card:hover {
+    transform: translateY(-5px);
+    border-color: #70bdb7;
+    box-shadow: 0 8px 25px #183d4410;
+}
 
-        .card:hover {
-            transform: translateY(-5px);
-            border-color: #b77be8;
-        }
+.card h3 {
+    color: #087e83;
+    font-size: 20px;
+    margin-bottom: 12px;
+}
 
-        .card h3 {
-            color: #ddaaff;
-            margin-bottom: 12px;
-            font-size: 20px;
-        }
+.card p {
+    color: #607279;
+    font-size: 15px;
+}
 
-        .card p {
-            color: #c1b9d0;
-            font-size: 15px;
-        }
+.number {
+    color: #07999a;
+    font-size: 30px;
+    font-weight: bold;
+    margin-bottom: 10px;
+}
 
-        .number {
-            font-size: 30px;
-            color: #d99cff;
-            font-weight: bold;
-            margin-bottom: 10px;
-        }
+.light-section {
+    background: #eaf2f0;
+}
 
-        .process {
-            background: #171426;
-        }
+.domain {
+    display: grid;
+    grid-template-columns: 1fr 70px 1fr;
+    align-items: center;
+    gap: 20px;
+    margin-top: 30px;
+}
 
-        .step {
-            display: flex;
-            gap: 20px;
-            align-items: flex-start;
-            padding: 22px;
-            margin-bottom: 15px;
-            background: #211b32;
-            border-radius: 12px;
-            border-left: 3px solid #bd7be8;
-        }
+.domain-box {
+    background: white;
+    padding: 30px 20px;
+    border-radius: 12px;
+    text-align: center;
+    border: 1px solid #dce8e5;
+}
 
-        .step-number {
-            min-width: 40px;
-            height: 40px;
-            background: #71469b;
-            border-radius: 50%;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            font-weight: bold;
-        }
+.domain-box h3 {
+    color: #087e83;
+    margin-bottom: 10px;
+}
 
-        .step h3 {
-            color: #e0b0ff;
-            margin-bottom: 5px;
-        }
+.domain-box p {
+    color: #65777d;
+    font-size: 15px;
+}
 
-        .step p {
-            color: #c1b9d0;
-        }
+.arrow {
+    text-align: center;
+    font-size: 35px;
+    color: #07999a;
+}
 
-        .technologies {
-            display: flex;
-            flex-wrap: wrap;
-            gap: 15px;
-        }
+.steps {
+    margin-top: 30px;
+}
 
-        .technology {
-            padding: 14px 25px;
-            border: 1px solid #8e61b7;
-            background: #211b32;
-            border-radius: 10px;
-            color: #e0b0ff;
-            font-weight: bold;
-        }
+.step {
+    display: flex;
+    gap: 20px;
+    padding: 22px;
+    background: white;
+    border: 1px solid #e2eae8;
+    border-radius: 10px;
+    margin-bottom: 15px;
+}
 
-        .result {
-            text-align: center;
-            background:
-                radial-gradient(circle at center, #46265f, #171426 70%);
-        }
+.step-number {
+    min-width: 42px;
+    height: 42px;
+    background: #d9efeb;
+    color: #087e83;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: bold;
+}
 
-        .result p {
-            max-width: 750px;
-            margin: 20px auto 30px;
-            color: #d0c7dc;
-        }
+.step h3 {
+    color: #087e83;
+    margin-bottom: 5px;
+}
 
-        footer {
-            text-align: center;
-            padding: 30px;
-            background: #0c0b15;
-            color: #9389a5;
-            font-size: 14px;
-            border-top: 1px solid #302747;
-        }
+.step p {
+    color: #607279;
+}
 
-        @media (max-width: 700px) {
-            header {
-                flex-direction: column;
-                gap: 15px;
-            }
+.technologies {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 13px;
+}
 
-            nav a {
-                margin: 0 7px;
-                font-size: 12px;
-            }
+.technology {
+    padding: 12px 23px;
+    background: white;
+    border: 1px solid #b8d8d2;
+    border-radius: 8px;
+    color: #087e83;
+    font-weight: bold;
+}
 
-            .hero {
-                padding: 75px 7%;
-            }
+.final-section {
+    text-align: center;
+    background: #193b46;
+    color: white;
+}
 
-            section {
-                padding: 55px 7%;
-            }
-        }
-    </style>
+.final-section h2 {
+    color: white;
+}
+
+.final-section p {
+    color: #d0e0df;
+    max-width: 760px;
+    margin: 20px auto 30px;
+}
+
+.final-section .button {
+    background: #43b7a9;
+}
+
+footer {
+    background: #142f38;
+    text-align: center;
+    padding: 28px;
+    color: #b6c8c8;
+    font-size: 14px;
+}
+
+@media(max-width: 700px) {
+    header {
+        flex-direction: column;
+        gap: 15px;
+    }
+
+    nav a {
+        margin: 0 7px;
+        font-size: 12px;
+    }
+
+    .domain {
+        grid-template-columns: 1fr;
+    }
+
+    .arrow {
+        transform: rotate(90deg);
+    }
+
+    section {
+        padding: 55px 7%;
+    }
+}
+</style>
 </head>
 
 <body>
 
 <header>
-    <div class="logo">StyleGAN2 × CLIP</div>
+    <div class="logo">StyleGAN2 + CLIP</div>
 
     <nav>
         <a href="#about">О проекте</a>
-        <a href="#goal">Цель</a>
-        <a href="#process">Метод</a>
-        <a href="#technology">Технологии</a>
+        <a href="#domain">Домены</a>
+        <a href="#method">Метод</a>
+        <a href="#tech">Технологии</a>
     </nav>
 </header>
 
 <main>
 
-    <div class="hero">
-        <div class="tag">Выпускная квалификационная работа</div>
+<div class="hero">
+    <div class="label">Исследовательский проект · ВКР</div>
 
-        <h1>
-            Генерация лиц в
-            <span>аниме-стиле</span>
-            с помощью StyleGAN2 и CLIP
-        </h1>
+    <h1>
+        Адаптация генеративной модели
+        <span>StyleGAN2</span>
+        к целевому визуальному домену
+        с использованием CLIP
+    </h1>
 
-        <p>
-            Исследование подхода к адаптации предварительно
-            обученной генеративной модели StyleGAN2 для
-            создания изображений лиц в аниме-стилистике
-            с использованием возможностей CLIP.
-        </p>
+    <p>
+        Исследование методов переноса предварительно
+        обученной генеративной модели из исходного
+        визуального домена в целевой с помощью
+        текстового управления и семантических
+        возможностей модели CLIP.
+    </p>
 
-        <a href="#about" class="button">
-            Узнать о проекте ↓
-        </a>
+    <a href="#about" class="button">Подробнее о проекте ↓</a>
+</div>
+
+<section id="about">
+    <h2 class="section-title">О проекте</h2>
+
+    <p class="description">
+        В основе работы лежит идея адаптации уже обученной
+        генеративной модели к новому визуальному домену
+        без необходимости обучать генератор с нуля.
+        Для управления процессом адаптации рассматривается
+        применение модели CLIP.
+    </p>
+
+    <div class="cards">
+
+        <div class="card">
+            <h3>StyleGAN2</h3>
+            <p>
+                Предварительно обученная генеративная модель,
+                способная создавать изображения и служащая
+                основой для переноса в другой визуальный домен.
+            </p>
+        </div>
+
+        <div class="card">
+            <h3>CLIP</h3>
+            <p>
+                Мультимодальная модель, связывающая текст
+                и изображения в общем пространстве признаков.
+                Используется для оценки семантического
+                соответствия целевому описанию.
+            </p>
+        </div>
+
+        <div class="card">
+            <h3>Domain Adaptation</h3>
+            <p>
+                Адаптация модели, при которой генератор
+                переносится из исходного домена в целевой,
+                сохраняя возможности генерации.
+            </p>
+        </div>
+
     </div>
+</section>
 
-    <section id="about">
-        <h2 class="section-title">О проекте</h2>
+<section id="domain" class="light-section">
+    <h2 class="section-title">Перенос между доменами</h2>
 
-        <p class="section-description">
-            Проект посвящён исследованию методов генерации
-            изображений с использованием современных моделей
-            искусственного интеллекта.
-        </p>
+    <p class="description">
+        Главная задача — изменить визуальные характеристики
+        изображений, создаваемых генератором, чтобы они
+        соответствовали новому целевому домену.
+    </p>
 
-        <div class="cards">
+    <div class="domain">
 
-            <div class="card">
-                <h3>StyleGAN2</h3>
-                <p>
-                    Генеративная нейронная сеть, предназначенная
-                    для создания реалистичных изображений лиц
-                    и управления особенностями их внешнего вида.
-                </p>
-            </div>
-
-            <div class="card">
-                <h3>CLIP</h3>
-                <p>
-                    Модель, которая связывает изображения
-                    и текстовые описания, позволяя оценивать
-                    соответствие изображения заданному тексту.
-                </p>
-            </div>
-
-            <div class="card">
-                <h3>Аниме-стиль</h3>
-                <p>
-                    Целевое направление генерации изображений,
-                    характеризующееся специфической стилистикой
-                    персонажей и особенностями изображения лиц.
-                </p>
-            </div>
-
+        <div class="domain-box">
+            <h3>Исходный домен</h3>
+            <p>
+                Изображения лиц, на которых была
+                предварительно обучена модель StyleGAN2.
+            </p>
         </div>
-    </section>
 
-    <section id="goal" class="process">
-        <h2 class="section-title">Цель и задачи исследования</h2>
+        <div class="arrow">→</div>
 
-        <p class="section-description">
-            Основная идея заключается в использовании
-            возможностей CLIP для адаптации генерации
-            изображений StyleGAN2 под заданную стилистику.
-        </p>
-
-        <div class="cards">
-
-            <div class="card">
-                <div class="number">01</div>
-                <h3>Цель работы</h3>
-                <p>
-                    Исследовать возможность получения изображений
-                    лиц в аниме-стиле на основе предварительно
-                    обученной модели StyleGAN2 с применением CLIP.
-                </p>
-            </div>
-
-            <div class="card">
-                <div class="number">02</div>
-                <h3>Изучение моделей</h3>
-                <p>
-                    Рассмотреть принципы работы StyleGAN2,
-                    CLIP и возможности их совместного применения.
-                </p>
-            </div>
-
-            <div class="card">
-                <div class="number">03</div>
-                <h3>Адаптация генерации</h3>
-                <p>
-                    Исследовать способы управления результатом
-                    генерации с помощью текстового описания
-                    желаемого стиля.
-                </p>
-            </div>
-
-            <div class="card">
-                <div class="number">04</div>
-                <h3>Оценка результатов</h3>
-                <p>
-                    Проанализировать полученные изображения
-                    и оценить соответствие заданной стилистике.
-                </p>
-            </div>
-
+        <div class="domain-box">
+            <h3>Целевой домен</h3>
+            <p>
+                Новый визуальный стиль, например,
+                аниме, иллюстрация или другой
+                художественный домен.
+            </p>
         </div>
-    </section>
 
-    <section id="process">
-        <h2 class="section-title">Принцип работы</h2>
+    </div>
+</section>
 
-        <p class="section-description">
-            Предполагаемая последовательность взаимодействия
-            генеративной модели и модели оценки изображений.
-        </p>
+<section id="method">
+    <h2 class="section-title">Принцип работы метода</h2>
+
+    <p class="description">
+        Рассматривается подход, основанный на CLIP-guided
+        domain adaptation, в котором текстовое описание
+        целевого домена используется для направления
+        процесса адаптации генератора.
+    </p>
+
+    <div class="steps">
 
         <div class="step">
             <div class="step-number">1</div>
             <div>
-                <h3>Исходная модель StyleGAN2</h3>
+                <h3>Предварительно обученный генератор</h3>
                 <p>
-                    Используется предварительно обученная модель,
-                    способная генерировать изображения лиц.
+                    Используется исходная модель StyleGAN2,
+                    обученная на изображениях исходного домена.
                 </p>
             </div>
         </div>
@@ -404,10 +432,11 @@
         <div class="step">
             <div class="step-number">2</div>
             <div>
-                <h3>Текстовое описание стиля</h3>
+                <h3>Описание целевого домена</h3>
                 <p>
-                    Формируется описание желаемого результата:
-                    лицо персонажа в аниме-стиле.
+                    Формируется текстовое описание желаемого
+                    визуального стиля, например:
+                    «портрет в стиле аниме».
                 </p>
             </div>
         </div>
@@ -415,11 +444,11 @@
         <div class="step">
             <div class="step-number">3</div>
             <div>
-                <h3>Оценка с помощью CLIP</h3>
+                <h3>Семантическое управление с помощью CLIP</h3>
                 <p>
-                    CLIP используется для определения
-                    соответствия генерируемого изображения
-                    текстовому описанию.
+                    CLIP используется для сопоставления
+                    текстовых и визуальных признаков
+                    и формирования сигнала адаптации.
                 </p>
             </div>
         </div>
@@ -427,57 +456,67 @@
         <div class="step">
             <div class="step-number">4</div>
             <div>
-                <h3>Получение результата</h3>
+                <h3>Адаптация генератора</h3>
                 <p>
-                    Исследуется возможность получения
-                    изображений, соответствующих
-                    заданной аниме-стилистике.
+                    Параметры генератора корректируются
+                    в направлении целевого домена
+                    с сохранением важных свойств исходной модели.
                 </p>
             </div>
         </div>
-    </section>
 
-    <section id="technology" class="process">
-        <h2 class="section-title">Используемые технологии</h2>
-
-        <p class="section-description">
-            Основные технологии и инструменты,
-            рассматриваемые в рамках проекта.
-        </p>
-
-        <div class="technologies">
-            <div class="technology">Python</div>
-            <div class="technology">StyleGAN2</div>
-            <div class="technology">CLIP</div>
-            <div class="technology">PyTorch</div>
-            <div class="technology">Нейронные сети</div>
-            <div class="technology">Computer Vision</div>
+        <div class="step">
+            <div class="step-number">5</div>
+            <div>
+                <h3>Получение изображений целевого домена</h3>
+                <p>
+                    Адаптированная модель используется
+                    для генерации изображений в новом
+                    визуальном стиле.
+                </p>
+            </div>
         </div>
-    </section>
 
-    <section class="result">
-        <h2 class="section-title">
-            Результат исследования
-        </h2>
+    </div>
+</section>
 
-        <p>
-            Исследование подхода к использованию CLIP
-            совместно со StyleGAN2 для генерации изображений
-            лиц в аниме-стиле. Основное внимание уделяется
-            возможности адаптации уже обученной модели
-            без необходимости обучения генератора с нуля.
-        </p>
+<section id="tech" class="light-section">
+    <h2 class="section-title">Технологии исследования</h2>
 
-        <a href="#about" class="button">
-            Вернуться в начало ↑
-        </a>
-    </section>
+    <p class="description">
+        Инструменты и модели, рассматриваемые
+        в рамках реализации проекта.
+    </p>
+
+    <div class="technologies">
+        <div class="technology">Python</div>
+        <div class="technology">StyleGAN2</div>
+        <div class="technology">CLIP</div>
+        <div class="technology">PyTorch</div>
+        <div class="technology">GAN</div>
+        <div class="technology">Computer Vision</div>
+        <div class="technology">Deep Learning</div>
+    </div>
+</section>
+
+<section class="final-section">
+    <h2>Адаптация вместо обучения с нуля</h2>
+
+    <p>
+        Основная идея исследования заключается
+        в использовании возможностей уже обученной
+        генеративной модели и семантического управления
+        CLIP для её переноса в новый визуальный домен.
+    </p>
+
+    <a href="#about" class="button">Вернуться в начало ↑</a>
+</section>
 
 </main>
 
 <footer>
     <p>Выпускная квалификационная работа</p>
-    <p>Исследование StyleGAN2 и CLIP · 2026</p>
+    <p>Адаптация StyleGAN2 с использованием CLIP · 2026</p>
 </footer>
 
 </body>
